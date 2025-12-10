@@ -1,0 +1,32 @@
+# Django
+*.log
+*.pot
+*.pyc
+__pycache__/
+local_settings.py
+
+# Database
+*.sqlite3
+
+# Media
+media/
+
+# Docker
+.dockerignore
+Dockerfile
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Windows
+Thumbs.db
+.DS_Store
+
+# Temporary files
+*.tmp
+*.temp
+query/

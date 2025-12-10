@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # 数据库服务
+  db:
+    image: mysql:8.0
+    restart: always  # 容器退出时自动重启
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-myblog}  # 数据库名称
+      MYSQL_USER: ${DB_USER:-myblog_user}  # 数据库用户名
+      MYSQL_PASSWORD: ${DB_PASSWORD:-myblog_password}  # 数据库密码
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_password}  # 根用户密码
+    volumes:
+      - mysql_data:/var/lib/mysql  # 持久化数据库数据
+    ports:
+      - "3306:3306"  # 映射MySQL端口到宿主机
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]  # 健康检查命令
+      interval: 10s  # 检查间隔
+      timeout: 5s    # 超时时间
+      retries: 5     # 重试次数
+    networks:
+      - myblog-network
+
+  # Django应用服务
+  web:
+    build: .  # 使用当前目录的Dockerfile构建
+    restart: always  # 容器退出时自动重启
+    depends_on:
+      db:
+        condition: service_healthy  # 等待数据库服务健康后再启动
+    environment:
+      DB_NAME: ${DB_NAME:-myblog}           # 数据库名称
+      DB_USER: ${DB_USER:-myblog_user}       # 数据库用户名
+      DB_PASSWORD: ${DB_PASSWORD:-myblog_password}  # 数据库密码
+      DB_HOST: db                           # 数据库主机名（与服务名相同）
+      DB_PORT: 3306                         # 数据库端口
+      SECRET_KEY: ${SECRET_KEY:-django-insecure-n$=95vk1qq$6zga!kz^j&dm=b*(k%*f9!d-s)%9jf@xy14&9*j}  # Django密钥
+      DEBUG: ${DEBUG:-False}                # 调试模式
+      DJANGO_SETTINGS_MODULE: myblog.settings  # Django设置模块
+    ports:
+      - "8000:8000"  # 映射应用端口到宿主机
+    volumes:
+      - ./media:/app/media  # 持久化媒体文件
+    networks:
+      - myblog-network
+
+# 网络配置
+networks:
+  myblog-network:
+    driver: bridge
+
+# 卷配置
+volumes:
+  mysql_data:  # 数据库数据卷

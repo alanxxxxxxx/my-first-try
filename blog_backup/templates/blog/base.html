@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}个人知识积累与分享平台{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <style>
+        /* 动态星空背景 */
+        body {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            line-height: 1.6;
+            color: #00ff00;
+            background-color: #000000;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* 星空容器 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+        }
+        
+        /* 普通星星样式 */
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle linear infinite;
+        }
+        
+        /* 恒星样式 */
+        .star.star-type-1 {
+            background: white;
+            box-shadow: 0 0 3px 1px rgba(255, 255, 255, 0.8);
+        }
+        
+        .star.star-type-2 {
+            background: #FFD700; /* 金黄色 */
+            box-shadow: 0 0 4px 1px rgba(255, 215, 0, 0.8);
+            animation-duration: 3s;
+        }
+        
+        .star.star-type-3 {
+            background: #FF69B4; /* 粉色 */
+            box-shadow: 0 0 3px 1px rgba(255, 105, 180, 0.8);
+            animation-duration: 1.5s;
+        }
+        
+        .star.star-type-4 {
+            background: #00BFFF; /* 天蓝色 */
+            box-shadow: 0 0 4px 2px rgba(0, 191, 255, 0.9);
+            animation-duration: 2.5s;
+        }
+        
+        /* 星星闪烁动画 */
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        /* 移动星星的动画 */
+        @keyframes moveStar {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-100vh);
+            }
+        }
+        
+        /* 流星样式 */
+        .meteor {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background-color: #00ffff;
+            border-radius: 50%;
+            box-shadow: 0 0 5px #00ffff;
+            animation: meteor linear infinite;
+        }
+        
+        /* 流星动画 */
+        @keyframes meteor {
+            0% {
+                transform: translateX(0) translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-100px) translateY(100px);
+                opacity: 0;
+            }
+        }
+        
+        /* 图片自适应 */
+        img {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #00ff00;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        /* 代码高亮样式 */
+        pre {
+            background-color: #1e1e1e;
+            border: 2px solid #00ff00;
+            border-radius: 6px;
+            padding: 15px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        
+        code {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background-color: #1e1e1e;
+            color: #00ff00;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        
+        /* 行内代码 */
+        p code, li code {
+            background-color: #2a2a2a;
+            color: #ff00ff;
+        }
+        
+        /* 代码块 */
+        pre code {
+            display: block;
+            background-color: transparent;
+            padding: 0;
+            color: #00ff00;
+            line-height: 1.5;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            min-height: calc(100vh - 200px);
+        }
+        
+        /* 文章样式 */
+        .article-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+        }
+        
+        .article-meta {
+            color: #00ff00;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 10px;
+        }
+        
+        .article-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #00ff00;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+        
+        .sidebar h4 {
+            color: #00ffff;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        
+        /* 列表样式 */
+        .category-list, .tag-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .category-list li, .tag-list li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .category-list a, .tag-list a {
+            color: #00ff00;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+        
+        .category-list a:hover, .tag-list a:hover {
+            color: #00ffff;
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.7);
+            transform: translateX(5px);
+        }
+        
+        /* 标签样式 */
+        .tag-list a {
+            background-color: rgba(0, 255, 0, 0.1);
+            padding: 0.2rem 0.6rem;
+            border-radius: 0.25rem;
+            font-size: 0.85rem;
+            border: 1px solid #00ff00;
+        }
+        
+        .tag-list a:hover {
+            background-color: rgba(0, 255, 0, 0.2);
+        }
+        
+        /* 导航栏 */
+        .navbar-dark {
+            background-color: rgba(0, 0, 0, 0.9) !important;
+            border-bottom: 2px solid #00ff00;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+        }
+        
+        .navbar-brand {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            color: #00ffff !important;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+        }
+        
+        .nav-link {
+            color: #00ff00 !important;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover {
+            color: #00ffff !important;
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.7);
+        }
+        
+        /* 按钮 */
+        .btn-outline-success {
+            color: #00ff00;
+            border-color: #00ff00;
+        }
+        
+        .btn-outline-success:hover {
+            background-color: #00ff00;
+            color: #000;
+        }
+        
+        /* 表单 */
+        .form-control {
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
+            color: #00ff00;
+        }
+        
+        .form-control:focus {
+            background-color: #000;
+            border-color: #00ffff;
+            color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+    
+    <!-- 动态星空JavaScript -->
+    <script>
+        // 创建星星
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                // 随机大小 (普通星星1-3px, 恒星2-5px)
+                let size;
+                let starType;
+                
+                // 30%的概率创建恒星
+                if (Math.random() < 0.3) {
+                    size = Math.random() * 3 + 2; // 恒星2-5px
+                    starType = Math.floor(Math.random() * 4) + 1;
+                    star.classList.add(`star-type-${starType}`);
+                } else {
+                    size = Math.random() * 2 + 1; // 普通星星1-3px
+                    star.classList.add('star-type-1'); // 默认白色星星
+                }
+                
+                // 随机位置
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                
+                // 随机闪烁速度 (2-5秒)
+                const twinkleSpeed = Math.random() * 3 + 2;
+                
+                // 随机移动速度 (20-60秒)
+                const moveSpeed = Math.random() * 40 + 20;
+                
+                // 设置样式
+                star.style.left = x + '%';
+                star.style.top = y + '%';
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.animationDuration = twinkleSpeed + 's';
+                
+                // 添加移动动画
+                if (Math.random() > 0.7) { // 30%的星星有移动效果
+                    star.style.animationName = 'twinkle, moveStar';
+                    star.style.animationDuration = twinkleSpeed + 's, ' + moveSpeed + 's';
+                    star.style.animationDelay = '0s, ' + (Math.random() * moveSpeed) + 's';
+                }
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // 创建流星
+        function createMeteor() {
+            const starsContainer = document.getElementById('stars');
+            const meteor = document.createElement('div');
+            meteor.className = 'meteor';
+            
+            // 随机水平位置
+            const x = Math.random() * 100;
+            
+            // 流星长度
+            const length = Math.random() * 100 + 50;
+            
+            // 随机角度
+            const angle = Math.random() * 30 + 15;
+            
+            // 随机速度 (1-2秒)
+            const speed = Math.random() + 1;
+            
+            // 设置样式
+            meteor.style.left = x + '%';
+            meteor.style.top = '-10px';
+            meteor.style.width = length + 'px';
+            meteor.style.height = '2px';
+            meteor.style.transform = `rotate(${angle}deg)`;
+            meteor.style.animationDuration = speed + 's';
+            
+            starsContainer.appendChild(meteor);
+            
+            // 流星消失后移除
+            setTimeout(() => {
+                meteor.remove();
+            }, speed * 1000);
+        }
+        
+        // 初始化
+        createStars();
+        
+        // 定期创建流星 (每3-8秒)
+        setInterval(createMeteor, Math.random() * 5000 + 3000);
+        
+        // 定时重新创建星星以保持动态效果
+        setInterval(() => {
+            const starsContainer = document.getElementById('stars');
+            starsContainer.innerHTML = '';
+            createStars();
+        }, 60000); // 每分钟重新创建一次
+    </script>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'blog:article_list' %}">朝云含光编程学习分享</a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item active">
+                        <a class="nav-link" href="{% url 'blog:article_list' %}">首页 <span class="sr-only">(current)</span></a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-expanded="false">
+                            分类
+                        </a>
+                        <div class="dropdown-menu">
+                            {% for category in categories %}
+                                <a class="dropdown-item" href="{% url 'blog:category' category.slug %}">{{ category.name }}</a>
+                            {% endfor %}
+                        </div>
+                    </li>
+                </ul>
+                <form class="form-inline my-2 my-lg-0" method="get" action="{% url 'blog:article_list' %}">
+                    <input class="form-control mr-sm-2" type="search" placeholder="搜索文章" aria-label="Search" name="q">
+                    <button class="btn btn-outline-success my-2 my-sm-0" type="submit">搜索</button>
+                </form>
+                <ul class="navbar-nav ml-3">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-expanded="false">
+                                {{ user.username }}
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <a class="dropdown-item" href="{% url 'blog:admin_article_list' %}">管理后台</a>
+                                <a class="dropdown-item" href="{% url 'admin:index' %}">Django管理</a>
+                                <div class="dropdown-divider"></div>
+                                <form method="post" action="{% url 'logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item">退出登录</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/accounts/login/">登录</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区域 -->
+    <div class="container mt-4">
+        <div class="row main-content">
+            <!-- 文章列表/内容区域 -->
+            <div class="col-md-8">
+                {% block content %}
+                {% endblock %}
+            </div>
+
+            <!-- 侧边栏 -->
+            <div class="col-md-4">
+                <div class="sidebar mb-4">
+                    <h4>分类</h4>
+                    <ul class="category-list">
+                        {% for category in categories %}
+                            <li><a href="{% url 'blog:category' category.slug %}">{{ category.name }} <span class="badge badge-secondary">{{ category.article_set.count }}</span></a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+
+                
+                <div class="sidebar mt-4">
+                    <h4>热门文章</h4>
+                    <ul class="popular-articles">
+                        {% for article in popular_articles %}
+                            <li class="mb-2 pb-2 border-bottom">
+                                <a href="{% url 'blog:article_detail' article.slug %}" class="text-light text-decoration-none">
+                                    <div class="font-weight-bold">{{ article.title|truncatechars:30 }}</div>
+                                    <div class="text-xs text-muted">阅读量: {{ article.views }}</div>
+                                </a>
+                            </li>
+                        {% empty %}
+                            <li class="text-muted">暂无热门文章</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-center py-4 mt-5">
+        <div class="container">
+            <!-- 版权信息已删除 -->
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

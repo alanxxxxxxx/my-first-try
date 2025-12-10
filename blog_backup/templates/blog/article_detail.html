@@ -1,0 +1,48 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}
+{{ article.title }} - 个人知识积累与分享平台
+{% endblock %}
+
+{% block content %}
+    <article class="card mb-4">
+        <div class="card-body">
+            <!-- 文章标题 -->
+            <h1 class="article-title text-center mb-4">{{ article.title }}</h1>
+            
+            <!-- 文章元信息 -->
+            <div class="article-meta text-center mb-4">
+                <div class="d-flex justify-content-center mb-2">
+                    <a href="{% url 'blog:category' article.category.slug %}" class="badge badge-primary mr-2">{{ article.category.name }}</a>
+                    <span class="badge badge-light mr-2">{{ article.created_time }}</span>
+                    <span class="badge badge-light">阅读量: {{ article.views }}</span>
+                </div>
+
+            </div>
+            
+            <!-- 文章内容 -->
+            <div class="article-content mt-5">
+                {{ article.content|safe }}
+            </div>
+        </div>
+    </article>
+    
+    <!-- 相关文章 -->
+    {% if related_articles %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>相关文章</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    {% for related_article in related_articles %}
+                        <li class="list-group-item">
+                            <a href="{% url 'blog:article_detail' related_article.slug %}">{{ related_article.title }}</a>
+                            <small class="text-muted float-right">{{ related_article.created_time }}</small>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}
+创建文章 - 个人知识积累与分享平台
+{% endblock %}
+
+{% block content %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2>创建新文章</h2>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="title">标题</label>
+                    <input type="text" class="form-control" id="title" name="title" required placeholder="请输入文章标题">
+                </div>
+                
+                <div class="form-group">
+                    <label for="slug">slug</label>
+                    <input type="text" class="form-control" id="slug" name="slug" placeholder="文章的URL标识符，如不填写将自动生成">
+                </div>
+                
+                <div class="form-group">
+                    <label for="excerpt">摘要</label>
+                    <textarea class="form-control" id="excerpt" name="excerpt" rows="3" placeholder="文章摘要，将显示在文章列表页面"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">分类</label>
+                    <select class="form-control" id="category" name="category" required>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+
+                
+                <div class="form-group">
+                    <label for="content">内容</label>
+                    <textarea class="form-control" id="content" name="content" rows="10" required placeholder="文章内容"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="status">状态</label>
+                    <select class="form-control" id="status" name="status">
+                        <option value="published">已发布</option>
+                        <option value="draft">草稿</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="views">阅读量</label>
+                    <input type="number" class="form-control" id="views" name="views" value="0" min="0">
+                </div>
+                
+                <button type="submit" class="btn btn-primary">保存文章</button>
+                <a href="{% url 'blog:admin_article_list' %}" class="btn btn-secondary">取消</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}
